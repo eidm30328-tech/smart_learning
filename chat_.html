@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart-Learning AI Assistant</title>
+<style>
+:root{--bg:#0a0f1f;--panel:#111a33;--panel2:#16224a;--line:#223056;--text:#e8eefc;--muted:#97a8d0;--cyan:#22d3ee;--violet:#8b5cf6;--green:#34d399;--rose:#fb7185;--amber:#fbbf24;--blue:#60a5fa}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:radial-gradient(1200px 600px at 70% -10%,#16224a55,transparent),var(--bg);color:var(--text);font-family:Inter,"Segoe UI",system-ui,"Noto Sans Arabic",Arial,sans-serif;display:flex;font-variant-numeric:tabular-nums}
+#side{width:300px;flex:0 0 300px;background:#0c1228;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 16px;gap:14px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px}
+.logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--cyan),var(--violet));display:grid;place-items:center;font-size:18px}
+.logo.big{width:60px;height:60px;border-radius:18px;font-size:30px;margin:auto;box-shadow:0 10px 30px #22d3ee33}
+button{font:inherit;cursor:pointer}
+.new{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:10px 14px;text-align:left;font-weight:650}
+.new:hover{background:var(--panel2);border-color:#2f4380}
+.h{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);font-weight:700}
+.sug{background:transparent;border:0;color:var(--text);text-align:left;padding:9px 10px;border-radius:10px;font-size:13.5px;line-height:1.4;display:block;width:100%}
+.sug:hover{background:var(--panel2)}.grow{flex:1}
+.back{color:var(--cyan);text-decoration:none;font-weight:700;font-size:14px}
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+#top{padding:14px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;backdrop-filter:blur(8px)}
+#burger{display:none;background:transparent;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:6px 10px}
+#top .t{font-weight:800}#top .s{color:var(--muted);font-size:13px}
+.dstat{margin-left:auto;font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 12px;white-space:nowrap}
+.dstat.ok{color:var(--green);border-color:#1d6b52}.dstat.bad{color:var(--amber);border-color:#7a5b12}
+#msgs{flex:1;overflow-y:auto;padding:24px 0}.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+.welcome{text-align:center;margin-top:6vh}.welcome h1{font-size:34px;margin:16px 0 6px;letter-spacing:-.5px}.welcome p{color:var(--muted);margin:0 0 26px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.chip{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:10px 16px;font-size:14px}.chip:hover{border-color:var(--cyan);transform:translateY(-1px)}
+.row{display:flex;margin:14px 0}.row.user{justify-content:flex-end}
+.bub{max-width:92%;padding:13px 17px;border-radius:16px;line-height:1.65;font-size:15px;word-wrap:break-word;overflow-x:auto}
+.user .bub{background:linear-gradient(135deg,#1d4ed8,#6d28d9);color:#fff;border-bottom-right-radius:4px}
+.bot .bub{background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:4px;box-shadow:0 8px 24px #0006}
+.src{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
+.src .c{background:#0c1228;border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+table.t{border-collapse:collapse;margin:10px 0 4px;width:100%;font-size:13.5px}
+table.t th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t td{padding:7px 10px;border-bottom:1px solid #1b274a}table.t tr:last-child td{border-bottom:0}
+.bc{display:flex;align-items:center;gap:8px;min-width:120px}.bc i{display:block;height:7px;border-radius:5px;background:var(--cyan);min-width:3px}.bc b{font-weight:700;white-space:nowrap}
+.insight{margin-top:10px;padding:10px 14px;border-radius:12px;background:#16224a;border:1px solid #2a3b78;font-size:14px}
+.muted{color:var(--muted);font-size:13.5px}.big{font-size:28px;font-weight:800;color:var(--cyan)}
+.shead .sid{font-size:30px;font-weight:800;line-height:1.15}.shead small{letter-spacing:2px}
+.kps{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:12px 0}
+.kp{background:#0c1228;border:1px solid var(--line);border-radius:12px;padding:9px 12px}.kp small{display:block;color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.9px}.kp b{font-size:19px}
+.sec{margin:14px 0 4px;font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--cyan)}
+.spark{width:100%;height:60px;background:#0c1228;border:1px solid var(--line);border-radius:10px}
+a.sidlink{color:var(--cyan);font-weight:700}
+.typing i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--muted);animation:b 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+#bar{padding:14px 20px 18px}
+.box{max-width:860px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;display:flex;align-items:flex-end;gap:8px;padding:8px 8px 8px 16px;box-shadow:0 10px 30px #0006}
+.box:focus-within{border-color:var(--cyan)}
+textarea{flex:1;background:transparent;border:0;outline:0;color:var(--text);font:inherit;font-size:15px;resize:none;max-height:160px;padding:8px 0;line-height:1.5}
+#send{width:42px;height:42px;border-radius:12px;border:0;background:linear-gradient(135deg,var(--cyan),var(--violet));color:#06101f;font-size:18px;font-weight:800}
+.note{max-width:860px;margin:8px auto 0;text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:820px){#side{position:fixed;inset:0 auto 0 0;z-index:5;transform:translateX(-100%);transition:.2s}#side.open{transform:none}#burger{display:block}.dstat{display:none}}
+
+body[data-theme="light"]{--bg:#f4f7fb;--panel:#fff;--panel2:#eaf0f7;--line:#d9e2ee;--text:#172033;--muted:#58677d;--cyan:#087fa6;--violet:#7353b5;background:#f4f7fb;color:#172033}
+body[data-theme="light"] #side{background:#fff;border-color:#d9e2ee}body[data-theme="light"] .bot .bub,body[data-theme="light"] .box,body[data-theme="light"] .chip{background:#fff;border-color:#d9e2ee;color:#172033}body[data-theme="light"] .kp,body[data-theme="light"] .spark{background:#f7f9fc;border-color:#d9e2ee}
+#theme-chat{margin-left:auto;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:7px 11px;cursor:pointer}
+
+/* ===== Light theme fixes (v2) ===== */
+body[data-theme="light"] #side .brand,
+body[data-theme="light"] #side .brand>div:last-child{color:#0f3a68!important;opacity:1!important}
+body[data-theme="light"] #side .brand .logo{background:#eaf2f9!important;color:#0f3a68!important}
+body[data-theme="light"] #side .h{color:#58677d!important}
+body[data-theme="light"] .new{background:#f8fafc!important;border:1px solid #cbd9e8!important;color:#172033!important}
+body[data-theme="light"] .new:hover{background:#edf4fb!important;border-color:#9bb6d0!important;color:#173b60!important}
+/* suggested questions: white text on navy-blue background, always visible (no hover needed) */
+body[data-theme="light"] #sugs{display:flex!important;flex-direction:column!important;gap:7px!important;margin-top:8px!important}
+body[data-theme="light"] #side .sug,body[data-theme="light"] #side .sug:hover,body[data-theme="light"] #sugs .sug,body[data-theme="light"] button.sug{
+  display:block!important;width:100%!important;text-align:left!important;min-height:40px!important;padding:10px 12px!important;
+  background:#2563eb!important;color:#ffffff!important;border:1px solid #2563eb!important;border-radius:10px!important;
+  font-weight:650!important;opacity:1!important;visibility:visible!important;text-shadow:none!important;box-shadow:0 2px 7px rgba(32,55,80,.12)!important}
+body[data-theme="light"] #side .sug:hover{background:#1d4ed8!important;border-color:#1d4ed8!important}
+/* charts: dark background so they do not strain the eyes on the white page */
+body[data-theme="light"] .spark{background:#0b1020!important;border:1px solid #2b3656!important}
+body[data-theme="light"] .kp{background:#f1f5f9!important;border-color:#d9e2ee!important;color:#172033!important}
+body[data-theme="light"] .insight{background:#eef4fb!important;border:1px solid #cfdcec!important;color:#172033!important}
+body[data-theme="light"] .src .c{background:#f1f5f9!important;border-color:#d9e2ee!important;color:#42536a!important}
+body[data-theme="light"] .bot .bub{box-shadow:0 4px 14px rgba(15,23,42,.08)!important}
+</style></head><body>
+<aside id="side">
+  <div class="brand"><div class="logo">💬</div><div>Smart-Learning AI Assistant</div></div>
+  <button class="new" id="new">＋ New chat</button>
+  <div class="h">Try asking · جرّب تسأل</div><div id="sugs"></div>
+  <div class="grow"></div><a class="back" href="index.html">← Back to the dashboard</a>
+</aside>
+<div id="main">
+  <div id="top"><button id="burger">☰</button><div><div class="t">Smart-Learning AI Assistant</div><div class="s">Any student · any group · every tab, model and metric · English or العربية</div></div><button id="theme-chat" type="button" title="Switch light / dark">☀ / ☾</button><span class="dstat" id="dstat">Data: waiting…</span></div>
+  <div id="msgs"><div class="wrap" id="list"></div></div>
+  <div id="bar"><div class="box"><textarea id="q" rows="1" dir="auto" placeholder="Ask about a student, the data, the models or the dashboard…  |  اسأل عن طالب أو البيانات أو الموديلات"></textarea><button id="send" aria-label="Send">➤</button></div>
+  <div class="note">Answers are computed from the dashboard data in your browser. Association is not causation; for important decisions check with your instructor.</div></div>
+</div>
+<script src="predictions.js"></script>
+<script src="predict_model.js"></script>
+<script>
+window.PRED=window.PRED||[];
+const KB=[
+{t:"About the project and the dataset",q:"what is oulad dataset data how many students project عن ايه المشروع ما هي بيانات oulad كام طالب البيانات الداتا",
+ en:"This dashboard analyses OULAD, the Open University Learning Analytics Dataset: anonymised records of UK Open University students. It has 32,593 student registrations in 7 modules (AAA-GGG) and 4 presentations (2013B, 2013J, 2014B, 2014J; B = February start, J = October start). Each row is one registration of one student in one module and presentation, so one student ID can appear several times. The data has demographics, assessment results and daily clicks on the online learning platform (VLE). The overall pass rate is 47.2%.",
+ ar:"الداش بورد دي بتحلل بيانات OULAD (Open University Learning Analytics Dataset): بيانات مجهولة لطلبة الجامعة المفتوحة في بريطانيا. فيها 32,593 تسجيل طالب في 7 مواد و4 دفعات. كل صف هو تسجيل واحد لطالب في مادة ودفعة، فنفس رقم الطالب ممكن يتكرر. فيها بيانات ديموغرافية ونتايج التقييمات ونقرات الطالب على المنصة. نسبة النجاح الكلية 47.2%."},
+{t:"Outcomes: Distinction, Pass, Fail, Withdrawn",q:"what do distinction pass fail withdrawn mean who is at risk passed يعني ايه withdrawn النجاح الرسوب الانسحاب خطر",
+ en:"Every registration ends with one final result: Distinction, Pass, Fail or Withdrawn. In the dashboard 'passed' means Pass or Distinction, and 'not passed' or 'at risk' means Fail or Withdrawn.",
+ ar:"كل تسجيل ينتهي بنتيجة: Distinction (امتياز) أو Pass (نجاح) أو Fail (رسوب) أو Withdrawn (انسحب). 'نجح' يعني Pass أو Distinction، و'في خطر' يعني Fail أو Withdrawn."},
+{t:"How to use the dashboard",q:"how do i use the dashboard where do i start tabs menu sidebar ازاي استخدم الداش بورد ابدأ منين التابات",
+ en:"The dashboard has a menu on the left: 01 Overview, 02 Comparisons, 03 Funnel, 04 Model, 05 Predict, 06 Student Profiles and Ask AI (this assistant, opens in its own page). Click a name to open it. In this static version, 04 Model and 06 Student Profiles are interactive; the other tabs need the Python version with the full data. Hover over any chart to see exact values.",
+ ar:"الداش بورد فيها قايمة على الشمال: 01 Overview و02 Comparisons و03 Funnel و04 Model و05 Predict و06 Student Profiles و Ask AI (المساعد ده، بيفتح في صفحة لوحده). دوس على الاسم لتفتح التاب. في النسخة الثابتة دي تابي 04 و06 شغالين، والباقي محتاج النسخة بتاعة Python والداتا الكاملة."},
+{t:"Tab 04 Model: the best early-warning model (day 168)",q:"what does the model tab show best model accuracy which model is best result تاب model افضل موديل دقة الموديل",
+ en:"Tab 04 Model shows the best model, built to flag students at risk of Fail or Withdrawn once they have been in the course 168 days (about 24 weeks) and are still enrolled. It is a soft voting of CatBoost (depth 5), a weighted Logistic Regression and LightGBM. On the held-out test set (n = 4,727) at threshold 0.365: accuracy 0.864, precision 0.782, recall 0.824, F1 0.803, ROC AUC 0.935. The tab has the threshold slider, metric cards, confusion matrix, precision-recall-F1 by threshold, ROC curve, precision-recall curve and score distribution.",
+ ar:"تاب Model بيعرض أفضل موديل للإنذار المبكر: بيحدد الطلبة المعرضين للرسوب أو الانسحاب بعد 168 يوم وهم لسه مسجلين. هو soft voting بين CatBoost وLogistic Regression وLightGBM. على مجموعة الاختبار (4,727 طالب) عند threshold 0.365: accuracy 0.864 وprecision 0.782 وrecall 0.824 وF1 0.803 وROC AUC 0.935."},
+{t:"How to use the threshold slider",q:"how do i use the threshold slider what does threshold mean slider move ازاي استخدم السلايدر يعني ايه threshold",
+ en:"The slider sets the decision threshold: the probability at or above which a student is flagged as at risk. A low threshold flags more students: higher recall but lower precision. A high threshold flags fewer: higher precision, lower recall. The saved threshold is 0.365 (recall 0.824, F1 0.803, accuracy 0.864). The slider works at any value from 0.1 to 0.9.",
+ ar:"السلايدر بيحدد الـ threshold: الاحتمال اللي لو الطالب وصله بيتحدد إنه في خطر. threshold أقل = recall أعلى لكن إنذارات كاذبة أكتر. threshold أعلى = دقة أعلى و recall أقل. الـ threshold المحفوظ 0.365 (recall 0.824 وF1 0.803 وaccuracy 0.864)."},
+{t:"How the best model was built",q:"how was the model built features algorithm why day 168 lightgbm catboost ازاي اتعمل الموديل ليه يوم 168",
+ en:"The model predicts, for students still enrolled at day 168, whether they will end as Fail or Withdrawn. Inputs: engagement (clicks up to day 168), assessment and student-background features built from data available before day 168. It is a soft voting of CatBoost (depth 5), a weighted Logistic Regression and LightGBM, trained on 14,103 students; the members and threshold were chosen on a validation set of 4,729 students, and 4,727 students were kept for the final test. Caveat: OULAD has no grade-release dates, so this score-proxy variant is a sensitivity analysis.",
+ ar:"الموديل بيتوقع للطلبة اللي لسه مسجلين في اليوم 168 هل هينتهوا برسوب أو انسحاب. المدخلات: النقرات لحد اليوم 168 والتسليمات والدرجات التقريبية وخلفية الطالب. هو soft voting بين CatBoost وLogistic Regression وLightGBM، متدرب على 14,103 طالب، والـ threshold اتحدد على بيانات validation. تنبيه: النتيجة تحليل حساسية (score-proxy)."},
+{t:"Tab 06 Student Profiles",q:"how do i open a student student id search student profile enter student number ازاي افتح طالب رقم الطالب ادور على طالب",
+ en:"In this static version, tab 06 Student Profiles looks up a Student ID inside the day-168 test set (4,727 students) and shows the at-risk probability, whether the student is flagged at the current threshold, and the actual outcome. You can also press Random student. In the Python version the profile also shows weekly clicks, assessments and a PDF report. IDs are anonymous: names are not in the data. You can also ask me here about a student ID, for example: Explain student 31604.",
+ ar:"في النسخة الثابتة، تاب 06 بيدوّر على رقم الطالب في مجموعة اختبار اليوم 168 (4,727 طالب) ويعرض احتمال الخطر وهل الطالب معلّم والنتيجة الفعلية. فيه زرار Random student. الأسماء مش موجودة في البيانات. تقدر كمان تسألني هنا عن رقم طالب، مثلاً: اشرحلي بيانات الطالب رقم 31604."},
+{t:"Can I enter my name or my grade?",q:"can i enter my name or my grade where do i put my name student use dashboard هل ممكن اكتب اسمي ودرجتي ادخل اسمي فين",
+ en:"No. OULAD is anonymous, so the dashboard has no name or grade input. A student can use tab 05 Predict (Python version) with profile values, or look up a Student ID in tab 06.",
+ ar:"لا، البيانات مجهولة فمفيش خانة اسم أو درجة. تقدر تستخدم تاب 05 Predict (نسخة Python) بإدخال بياناتك، أو تدوّر على رقم طالب في تاب 06."},
+{t:"Tab 05 Predict, Overview, Comparisons and Funnel",q:"what does predict tab overview comparisons funnel show pass rate by module compare passed students تاب predict overview funnel نسبة النجاح لكل مادة مقارنة",
+ en:"Tab 01 Overview: results by module and presentation, region, weekly VLE clicks and assessment scores. Tab 02 Comparisons: passed vs not passed by education, deprivation (IMD), age, gender, disability, attempts and credits. Tab 03 Funnel: how many students are lost at each step from Registered to Passed. Tab 05 Predict: probability of passing from the first 4 weeks, using Logistic Regression and Gradient Boosting. Ask me for any breakdown, for example 'pass rate by module' or 'average clicks passed vs failed'. The overall pass rate is 47.2% of 32,593 enrolments.",
+ ar:"تاب 01 Overview: النتايج حسب المادة والدفعة والمنطقة ونشاط المنصة. تاب 02 Comparisons: مقارنة الناجحين بغير الناجحين. تاب 03 Funnel: عدد الطلبة اللي بيضيعوا في كل خطوة. تاب 05 Predict: احتمال النجاح من أول 4 أسابيع. التابات دي محتاجة الداتا الكاملة فبتشتغل في نسخة Python، والمساعد الثابت ده معهوش أرقام كل مادة. نسبة النجاح الكلية 47.2% من 32,593 تسجيل."},
+{t:"Metrics explained",q:"what do precision and recall mean accuracy f1 auc confusion matrix roc يعني ايه recall precision auc",
+ en:"Confusion matrix: true positives (at-risk students caught), false positives (false alarms), false negatives (at-risk students missed) and true negatives. Accuracy = share of all correct predictions. Precision = of the students flagged at risk, how many really were. Recall = of the students really at risk, how many were caught. F1 balances precision and recall. ROC AUC measures how well the model ranks at-risk students above others (0.5 = random, 1 = perfect). In an early-warning system recall is often more important than precision, because missing a student at risk is costly.",
+ ar:"Confusion matrix: TP (طلبة في خطر اتكشفوا) وFP (إنذار كاذب) وFN (طلبة في خطر فاتوا) وTN. Accuracy نسبة التوقعات الصحيحة. Precision من اللي اتعلّموا في خطر كام فعلًا. Recall من اللي فعلًا في خطر كام اتكشف. F1 توازن بينهم. ROC AUC بتقيس قدرة الموديل على ترتيب الطلبة المعرضين للخطر (0.5 عشوائي و1 مثالي)."},
+{t:"Glossary: dataset fields",q:"what is imd band vle click presentation highest education studied credits يعني ايه imd vle معنى الحقول",
+ en:"VLE = virtual learning environment, the online platform; a click is one interaction. Module = the course (AAA to GGG). Presentation = a start date (2013B, 2013J, 2014B, 2014J). IMD band = Index of Multiple Deprivation of the student's area (0-10% = most deprived). Highest education = qualification before the course. Studied credits = credit load. Previous attempts = how many times the module was attempted before. Registration day = days before (negative) or after the course start.",
+ ar:"VLE هي المنصة التعليمية والـ click تفاعل واحد. Module هي المادة. Presentation تاريخ البدء. IMD مؤشر حرمان منطقة الطالب (0-10% الأكثر حرمانًا). Highest education أعلى مؤهل. Studied credits الساعات المسجلة. Previous attempts عدد المحاولات السابقة."},
+{t:"Score and clicks",q:"what is score what are clicks assessment grade marks يعني ايه اسكور الدرجات النقرات",
+ en:"Score is the mark a student gets on one assessment, from 0 to 100 (below 40 counts as a fail for that assessment). Assessments are TMA (tutor-marked), CMA (computer-marked) and Exam, each with a weight in the final grade. Clicks count every interaction inside the online platform (videos, pages, forums, quizzes). More activity usually goes with passing.",
+ ar:"الاسكور هو الدرجة اللي الطالب بيجيبها في تقييم واحد من 0 لـ 100 (أقل من 40 رسوب في التقييم ده). التقييمات: TMA (بيصححها المدرّس) وCMA (بيصححها الكمبيوتر) وExam، وكل واحد له وزن. النقرات هي كل تفاعل جوه المنصة. النشاط الأكتر غالباً مع النجاح."},
+{t:"Limitations and responsible use",q:"can i trust the predictions fair limitations punish students are predictions right هل التوقعات دقيقة عادل العيوب",
+ en:"The data comes from one UK university in 2013-2014, so results may not carry over elsewhere. Charts show associations, not causes. Predictions are probabilities: they can be wrong for any single student and should trigger support or a conversation, never a penalty. Demographic features such as gender, age, region, disability or deprivation must not be used to treat students differently.",
+ ar:"البيانات من جامعة واحدة في بريطانيا (2013-2014) فالنتايج ممكن ما تنطبقش على سياقات تانية. الرسومات بتبين ارتباطات وليست أسباب. التوقعات احتمالات وممكن تغلط في أي طالب، والمفروض تدعم المساعدة مش العقاب."},
+{t:"Running the Python version",q:"how do i run share host deploy the dashboard python github pages not found ازاي اشغل اشارك انشر الداش بورد",
+ en:"The full interactive dashboard is a Python (Dash) app: install the requirements, put the OULAD CSV files next to oulad_dashboard.py and run it. GitHub Pages can only host this static version. To put the full version online, deploy it on Render, Hugging Face Spaces or Railway with the command: gunicorn oulad_dashboard:server.",
+ ar:"الداش بورد الكاملة تطبيق Python (Dash): نزّل المكتبات وحط ملفات OULAD جنب oulad_dashboard.py وشغّله. GitHub Pages بيستضيف النسخة الثابتة دي بس. عشان تنشر الكاملة استخدم Render أو Hugging Face Spaces أو Railway بالأمر gunicorn oulad_dashboard:server."}
+];
+const $=s=>document.querySelector(s);
+const DIG={};for(let i=0;i<10;i++){DIG[String.fromCharCode(0x660+i)]=i;DIG[String.fromCharCode(0x6F0+i)]=i}
+const isAr=t=>/[؀-ۿ]/.test(t);
+function norm(t){t=String(t).toLowerCase().replace(/[٠-٩۰-۹]/g,d=>DIG[d]).replace(/[ً-ٰٟـ]/g,'');
+ return t.replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')}
+const STOP=new Set("the is are was were be do does did can could should would will how what which who why when where me my we our you your it its this that these those of in on at to for from with and or but not about tell show give please explain mean means there here have has had get use used using ازاي كيف ايه ما ماذا هل ممكن يعني من في على علي عن ده دي دا هذا هذه الي اللي لو ليا انا عايز عاوز ثم لما ليه لماذا".split(" "));
+function toks(t){return (norm(t).match(/[a-z0-9\u0621-\u064A]+/g)||[]).filter(w=>w.length>2&&!STOP.has(w)).map(w=>/[؀-ۿ]/.test(w)?(w.startsWith('ال')&&w.length>4?w.slice(2):w):(w.endsWith('s')&&w.length>3&&!w.endsWith('ss')?w.slice(0,-1):w))}
+KB.forEach(k=>{k.ts=new Set(toks(k.t+' '+k.q));k.bs=new Set(toks(k.en+' '+k.ar))});
+function retrieve(q){const qt=[...new Set(toks(q))];if(!qt.length)return[];
+ return KB.map(k=>{let s=0;qt.forEach(w=>{if(k.ts.has(w))s+=1;else if(k.bs.has(w))s+=.35});return{k,s:s/qt.length}}).sort((a,b)=>b.s-a.s)}
+const HI_EN="Hi! I'm the OULAD assistant. I can open any student by ID, compute pass, fail and withdrawal rates or average clicks and scores by module, region, education and more, and explain every tab, model and metric. What would you like to know?";
+const HI_AR="أهلًا! أنا مساعد الداش بورد. أقدر أفتحلك أي طالب برقمه، وأحسب نسب النجاح والرسوب والانسحاب ومتوسط النقرات والدرجات حسب المادة والمنطقة والتعليم وغيرهم، وأشرح كل تاب وموديل ومقياس. تحب تعرف إيه؟";
+const NF_EN="I couldn't find this in the project notes, so I won't guess. Please check with your instructor or the dashboard owner. You can ask me about the tabs, the models and metrics, the dataset fields, or a Student ID.";
+const NF_AR="ملقتش الإجابة دي في ملاحظات المشروع، فمش هخمّن. اسأل المدرّس أو صاحب الداش بورد. تقدر تسألني عن التابات والموديلات والمقاييس وبيانات OULAD أو رقم طالب.";
+
+function pmEncode(row){const x=[];PM.num.forEach((c,i)=>x.push(((+row[c])-PM.mean[i])/PM.scale[i]));PM.cat.forEach(c=>PM.cats[c].forEach(v=>x.push(String(row[c])===v?1:0)));return x}
+function pmTree(t,x){let n=0;while(t.l[n]!==-1){n=(Math.fround(x[t.f[n]])<=t.t[n])?t.l[n]:t.r[n]}return t.v[n]}
+function pmPredict(row){const x=pmEncode(row);let z=PM.icpt;const contrib={};
+  for(let i=0;i<x.length;i++){const c=PM.coef[i]*x[i];z+=c;contrib[PM.owner[i]]=(contrib[PM.owner[i]]||0)+c}
+  const pl=1/(1+Math.exp(-z));let raw=PM.gb.raw0;for(const t of PM.gb.trees)raw+=PM.gb.lr*pmTree(t,x);
+  const pg=1/(1+Math.exp(-raw));return{pl,pg,p:(pl+pg)/2,contrib}}
+
+/* ===================== OULAD assistant: knowledge + live data engine ===================== */
+KB.push(
+{t:"Tab 01 Overview",q:"what does the overview tab show cards donut results by module region weekly activity ماذا يعرض تاب overview الصورة العامة",
+ en:"Tab 01 Overview gives the big picture for the selected filters: cards for students in view, pass rate, distinction, fail, withdrawn and average clicks per student; a donut of final results; results by module and by presentation (100% stacked bars); students by region; VLE activity by week (week 0 is the course start); and the average score by assessment type. Use it first to see how many students there are and how they finish.",
+ ar:"تاب Overview يعرض الصورة العامة للفلاتر المختارة: كروت (عدد الطلبة ونسبة النجاح والامتياز والرسوب والانسحاب ومتوسط النقرات)، ودونات للنتايج النهائية، والنتايج حسب المادة والدفعة، والطلبة حسب المنطقة، ونشاط المنصة أسبوعيًا، ومتوسط الدرجات حسب نوع التقييم."},
+{t:"Tab 02 Comparisons",q:"what does comparisons tab show passed vs not passed compare groups تاب comparisons مقارنة الناجحين",
+ en:"Tab 02 Comparisons compares students who passed with those who did not (Fail or Withdrawn). It has tables with averages per student and per module, pass rate by highest education, deprivation band (IMD), age band, gender, disability, previous attempts and studied credits, plus weekly clicks and assessment scores for passed versus not passed students. These are associations, not proof of cause.",
+ ar:"تاب Comparisons بيقارن اللي نجحوا باللي ما نجحوش: جداول بالمتوسطات، ونسبة النجاح حسب التعليم والحرمان (IMD) والعمر والنوع والإعاقة والمحاولات السابقة والساعات المسجلة، ونقرات أسبوعية ودرجات. دي ارتباطات وليست إثبات سبب."},
+{t:"Tab 03 Funnel",q:"what does the funnel tab show drop off steps registered passed تاب funnel الفقد خطوات",
+ en:"Tab 03 Funnel follows students step by step from Registered to Passed. Cards show registered, passed, the overall conversion and the biggest drop-off step. Charts show the funnel, how many students are lost at each step, the funnel by module, and the funnel by a segment you pick (gender, age band, highest education, disability or IMD band).",
+ ar:"تاب Funnel بيتابع الطلبة خطوة بخطوة من التسجيل لحد النجاح، ويوضح عدد الطلبة اللي بيضيعوا في كل خطوة وأكبر نقطة فقد، وبيقارن حسب المادة أو حسب فئة تختارها (النوع أو العمر أو التعليم أو الإعاقة أو IMD)."},
+{t:"Filters: Module and Presentation",q:"how do filters work module presentation filter الفلاتر المادة الدفعة",
+ en:"Choose a Module (course) and a Presentation (start date such as 2014J), or keep All. The filters apply to tabs 01 Overview, 02 Comparisons and 03 Funnel. Tabs 04 Model, 05 Predict and 06 Student Profiles ignore them.",
+ ar:"اختار Module (المادة) وPresentation (الدفعة مثل 2014J) أو سيب All. الفلاتر بتأثر على التابات 01 و02 و03 فقط. أما 04 و05 و06 فبتستخدم كل الطلبة."},
+{t:"Tab 05 Predict: how to use it",q:"how does the predict tab work how do i use predict probability to pass تاب predict ازاي بيشتغل احتمال النجاح",
+ en:"Tab 05 Predict estimates the probability that a student passes using only information known early in the course (the first 4 weeks). Set Module, Gender, Region, Highest education, IMD band, Age band, Disability, Previous attempts, Studied credits, Registration day, and the clicks and active days in the first 4 weeks. Or press 'Load a random real student'. The verdict, the pass probability from both models (Logistic Regression and Gradient Boosting), the gauges and the factors that push the prediction up or down update automatically. There is no name or grade field: the data is anonymous.",
+ ar:"تاب Predict بيقدّر احتمال نجاح الطالب من معلومات معروفة بدري (أول 4 أسابيع). اختار المادة والنوع والمنطقة ومستوى التعليم وIMD والعمر والإعاقة والمحاولات السابقة والساعات المسجلة ويوم التسجيل ونقرات أول 4 أسابيع. أو دوس 'Load a random real student'. النتيجة تتحدث تلقائيًا: الحكم والاحتمال من الموديلين والعوامل المؤثرة. مفيش خانة للاسم أو الدرجة."},
+{t:"Predict baseline models",q:"which models does predict use logistic regression gradient boosting baseline الموديلات في predict",
+ en:"The Predict tab uses two baseline models trained on all students with an 80/20 stratified split. Target: passed (Pass or Distinction) versus not passed. Features: module, gender, region, highest education, IMD band, age band, disability, previous attempts, studied credits, registration day, and clicks and active days in the first 4 weeks. Logistic Regression is simple and explainable (its coefficients drive the factor chart); Gradient Boosting captures non-linear patterns. The final probability is the average of the two.",
+ ar:"تاب Predict بيستخدم موديلين أساسيين (Logistic Regression وGradient Boosting) متدربين على كل الطلبة بتقسيم 80/20. الهدف: نجح (Pass أو Distinction) مقابل لم ينجح. Logistic بسيط ومفهوم، وGradient Boosting بيلقط الأنماط المعقدة. الاحتمال النهائي هو متوسط الاتنين."},
+{t:"Export a student report",q:"export pdf report student download تصدير تقرير pdf",
+ en:"In tab 06 Student Profiles choose a registration and press 'Export Student Report (PDF)'. The browser print window opens: choose 'Save as PDF'.",
+ ar:"في تاب 06 اختار تسجيل طالب ودوس 'Export Student Report (PDF)'. هتفتح نافذة الطباعة: اختار 'Save as PDF'."}
+);
+KB.forEach(k=>{k.ts=new Set(toks(k.t+' '+k.q));k.bs=new Set(toks(k.en+' '+k.ar))});
+
+/* ---------------- data layer: loads students/*.json once, then everything is computed in the browser ---------------- */
+const DATA={state:'idle',rows:[],X:null,coh:{},by:{}};
+let dataPromise=null;
+function setStatus(txt,ok){const e=$('#dstat');if(!e)return;e.textContent=txt;e.className='dstat '+(ok===true?'ok':ok===false?'bad':'')}
+function loadData(){
+  if(dataPromise)return dataPromise;
+  dataPromise=(async()=>{
+    DATA.state='loading';setStatus('Loading data…');
+    const r=await fetch('students/index.json');if(!r.ok)throw new Error('students/index.json');
+    const X=await r.json();DATA.X=X;let done=0;const queue=[...X.c];
+    async function worker(){while(queue.length){const k=queue.shift();const rr=await fetch('students/'+k+'.json');if(!rr.ok)throw new Error(k);
+      const d=await rr.json();d.pos={};d.ids.forEach((id,i)=>d.pos[id]=i);DATA.coh[k]=d;done++;setStatus(`Loading data ${done}/${X.c.length}`)}}
+    await Promise.all([worker(),worker(),worker(),worker(),worker(),worker()]);
+    const rows=[];
+    for(const k of X.c){const d=DATA.coh[k],[m,p]=k.split('_');DATA.by[k]=[];
+      for(let i=0;i<d.ids.length;i++){const a=d.prof[i];
+        const o={m,p,k,i,id:d.ids[i],gender:a[0],age:a[1],region:a[2],edu:a[3],imd:a[4],dis:a[5],att:a[6],cred:a[7],reg:a[8],unreg:a[9],res:a[10],score:a[11],sub:a[12],clicks:a[13],days:a[14],c4:a[15],d4:a[16]};
+        rows.push(o);DATA.by[k].push(o)}}
+    DATA.rows=rows;DATA.state='ready';setStatus(rows.length.toLocaleString('en-US')+' registrations ready',true);return rows})()
+  .catch(e=>{DATA.state='error';setStatus('Data files not found',false);throw e});
+  return dataPromise}
+
+/* ---------------- analytics ---------------- */
+const PASSED=r=>r.res==='Pass'||r.res==='Distinction';
+const num=(a,f)=>{const v=a.map(f).filter(x=>x!=null&&!isNaN(x));return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};
+const pctOf=(a,f)=>a.length?a.filter(f).length/a.length*100:0;
+const fmtN=(v,d=0)=>v==null?'-':Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtP=v=>v==null?'-':v.toFixed(1)+'%';
+const EDU=['No Formal quals','Lower Than A Level','A Level or Equivalent','HE Qualification','Post Graduate Qualification'];
+const lead=s=>{const m=String(s).match(/-?\d+(\.\d+)?/);return m?parseFloat(m[0]):1e9};
+const DIMS={
+ module:{key:r=>r.m,en:'Module',ar:'المادة',re:/\bmodules?\b|\bcourses?\b|مواد|ماده|كورس|مقرر/},
+ presentation:{key:r=>r.p,en:'Presentation',ar:'الدفعة',re:/presentations?\b|cohorts?\b|semesters?\b|\bterms?\b|دفعه|دفعات|فتره|ترم/},
+ region:{key:r=>r.region,en:'Region',ar:'المنطقة',re:/\bregions?\b|\bareas?\b|locations?\b|منطقه|مناطق|محافظ/},
+ education:{key:r=>r.edu,en:'Highest education',ar:'التعليم',ord:v=>{const i=EDU.indexOf(v);return i<0?99:i},re:/education|qualification|degree|schooling|تعليم|مؤهل|موهل/},
+ imd:{key:r=>(r.imd==null||r.imd==='?')?'Unknown':r.imd,en:'IMD band',ar:'IMD',ord:v=>v==='Unknown'?1e9:lead(v),re:/\bimd\b|deprivation|poverty|income|حرمان|فقر|دخل/},
+ age:{key:r=>r.age,en:'Age band',ar:'العمر',ord:lead,re:/\bage\b|\bages\b|age band|عمر|\bسن\b|اعمار|فئه عمريه/},
+ gender:{key:r=>r.gender==='F'?'Female':'Male',en:'Gender',ar:'النوع',re:/gender|\bsex\b|\bmales?\b|\bfemales?\b|\bmen\b|women|\bنوع|جنس|ذكور|اناث|ولاد|بنات/},
+ disability:{key:r=>r.dis==='Y'?'With disability':'No disability',en:'Disability',ar:'الإعاقة',re:/disabilit|disabled|اعاق/},
+ attempts:{key:r=>String(r.att),en:'Previous attempts',ar:'المحاولات السابقة',ord:lead,re:/attempts?\b|retake|previous|محاولات|محاوله|اعاده/},
+ credits:{key:r=>String(r.cred),en:'Studied credits',ar:'الساعات المسجلة',ord:lead,re:/\bcredits?\b|ساعات|ساعه/}
+};
+const MET={
+ pass:{en:'Pass rate',ar:'نسبة النجاح',kind:'rate',f:g=>pctOf(g,PASSED),re:/\bpass(ed|ing|es)?\b|success|succeed|نجح|نجاح|ناجح|ينجح/},
+ fail:{en:'Fail rate',ar:'نسبة الرسوب',kind:'rate',f:g=>pctOf(g,r=>r.res==='Fail'),re:/\bfail(ed|ure|ing|s)?\b|رسوب|راسب|رسب|فشل/},
+ withdrawn:{en:'Withdrawal rate',ar:'نسبة الانسحاب',kind:'rate',f:g=>pctOf(g,r=>r.res==='Withdrawn'),re:/withdr(aw|ew|awn|awal|awals)|drop ?outs?|dropped|attrition|انسحاب|انسحب|منسحب|تسرب/},
+ distinction:{en:'Distinction rate',ar:'نسبة الامتياز',kind:'rate',f:g=>pctOf(g,r=>r.res==='Distinction'),re:/distinction|excellent|امتياز|متفوق/},
+ clicks:{en:'Avg clicks',ar:'متوسط النقرات',kind:'avg',f:g=>num(g,r=>r.clicks),re:/clicks?\b|engagement|\bvle\b|نقرات|نقره|نشاط|كليك|تفاعل/},
+ score:{en:'Avg score',ar:'متوسط الدرجة',kind:'avg',d:1,f:g=>num(g,r=>r.score),re:/\bscores?\b|\bgrades?\b|\bmarks?\b|درجه|درجات|سكور|علامات/},
+ days:{en:'Avg active days',ar:'متوسط أيام النشاط',kind:'avg',d:1,f:g=>num(g,r=>r.days),re:/active days|days active|ايام النشاط|ايام نشطه/},
+ count:{en:'Students',ar:'الطلبة',kind:'count',f:g=>g.length,re:/how many|number of|\bcount\b|total students|كام|عدد|\bكم\b/}
+};
+const SUP_HI=/highest|\bbest\b|\btop\b|\bmost\b|maximum|\bmax\b|اعلي|افضل|اكتر|اكثر/, SUP_LO=/lowest|worst|\bleast\b|minimum|\bmin\b|اقل|اسوا|ادني/;
+const AGG=/average|\bavg\b|mean value|متوسط|معدل/;
+const RATEW=/\brate\b|percent|percentage|proportion|share|نسبه|نسبة|%/;
+const EACH=/\beach\b|\bby\b|\bper\b|across|compare|comparison|breakdown|لكل|حسب|مقارنه|قارن|توزيع/;
+const MEANQ=/^(what|why)\s+(does|is|are|do)\b.*\bmeans?\b|\bmeaning\b|^define\b|يعني ايه|يعني اي|معني/;
+function parseQuery(nq){
+  const f={};const mm=nq.match(/\b(aaa|bbb|ccc|ddd|eee|fff|ggg)\b/g);if(mm)f.m=[...new Set(mm.map(x=>x.toUpperCase()))];
+  const pp=[...nq.matchAll(/\b(20\d\d)[ _-]?([bj])\b/g)].map(x=>x[1]+x[2].toUpperCase());if(pp.length)f.p=[...new Set(pp)];
+  const dims=Object.keys(DIMS).filter(k=>DIMS[k].re.test(nq));
+  const mets=Object.keys(MET).filter(k=>MET[k].re.test(nq));
+  return{f,dims,mets}}
+function applyFilters(rows,f){return rows.filter(r=>(!f.m||f.m.includes(r.m))&&(!f.p||f.p.includes(r.p))&&(!f.g||r.gender===f.g))}
+function groupRows(rows,dim){const m=new Map();for(const r of rows){const k=DIMS[dim].key(r);(m.get(k)||m.set(k,[]).get(k)).push(r)}return m}
+const barCell=(v,max,color)=>`<div class="bc"><i style="width:${Math.max(2,Math.min(100,v/max*100))}%;background:${color||'var(--cyan)'}"></i><b>${fmtP(v)}</b></div>`;
+const hesc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function filterNote(f,ar){const parts=[];if(f.m)parts.push((ar?'المادة ':'Module ')+f.m.join(', '));if(f.p)parts.push((ar?'الدفعة ':'Presentation ')+f.p.join(', '));if(f.g)parts.push(f.g==='F'?(ar?'إناث':'Female'):(ar?'ذكور':'Male'));return parts.join(' · ')}
+function statsAnswer(text,nq,ar,q){
+  const rows0=DATA.rows;const f=q.f;let dims=q.dims.slice();
+  const exg=/\bfemales?\b|\bmales?\b|اناث|ذكور|بنات|ولاد/.test(nq),gw=/gender|\bsex\b|\bنوع|جنس/.test(nq);
+  if(exg&&!gw){if(/\bfemales?\b|اناث|بنات/.test(nq))f.g='F';else f.g='M';dims=dims.filter(d=>d!=='gender')}
+  if(f.m&&f.m.length===1)dims=dims.filter(d=>d!=='module');
+  if(f.p&&f.p.length===1)dims=dims.filter(d=>d!=='presentation');
+  const rows=applyFilters(rows0,f);if(!rows.length)return L(ar,'No students match these filters.','مفيش طلبة بالفلاتر دي.');
+  let met=q.mets.find(m=>m!=='count')||(q.mets.includes('count')?'count':'pass');
+  // "average clicks of passed vs failed" -> outcome comparison
+  const passFail=(MET.pass.re.test(nq)||MET.withdrawn.re.test(nq)||MET.fail.re.test(nq))&&MET[met]&&MET[met].kind==='avg';
+  let dim=dims[0],outcome=false;
+  if(passFail&&!dim){outcome=true}
+  if(MET[met].kind!=='avg'&&q.mets.filter(x=>MET[x].kind==='avg').length)met=q.mets.find(x=>MET[x].kind==='avg');
+  if(MET[met].kind==='avg'&&(MET.pass.re.test(nq)||MET.fail.re.test(nq)||MET.withdrawn.re.test(nq))&&!dim)outcome=true;
+  const M=MET[met];const fn=filterNote(f,ar);
+  let html='';
+  const overall={n:rows.length,pass:MET.pass.f(rows),fail:MET.fail.f(rows),wd:MET.withdrawn.f(rows),dist:MET.distinction.f(rows),val:M.f(rows)};
+  if(outcome){
+    const g=[['Passed (Pass + Distinction)','نجحوا',rows.filter(PASSED)],['Fail',  'رسبوا',rows.filter(r=>r.res==='Fail')],['Withdrawn','انسحبوا',rows.filter(r=>r.res==='Withdrawn')]];
+    const mx=Math.max(...g.map(x=>M.f(x[2])||0),1);
+    html+=`<b>${L(ar,M.en+' by final result',M.ar+' حسب النتيجة النهائية')}</b>${fn?` <span class="muted">(${hesc(fn)})</span>`:''}`;
+    html+=`<table class="t"><tr><th>${L(ar,'Group','المجموعة')}</th><th>${L(ar,'Students','الطلبة')}</th><th>${M.en==='Avg clicks'||M.kind==='avg'?L(ar,M.en,M.ar):''}</th></tr>`+
+      g.map(x=>`<tr><td>${L(ar,x[0],x[1])}</td><td>${fmtN(x[2].length)}</td><td>${fmtN(M.f(x[2]),M.d||0)}</td></tr>`).join('')+`</table>`;
+    const a=M.f(g[0][2]),b=M.f(rows.filter(r=>!PASSED(r)));
+    if(a!=null&&b!=null&&b>0)html+=`<div class="insight">${L(ar,`Students who passed have <b>${(a/b).toFixed(1)}×</b> the ${M.en.toLowerCase()} of those who did not (${fmtN(a,M.d||0)} vs ${fmtN(b,M.d||0)}). This is an association, not proof of cause.`,`اللي نجحوا عندهم <b>${(a/b).toFixed(1)}×</b> ${M.ar} اللي ما نجحوش (${fmtN(a,M.d||0)} مقابل ${fmtN(b,M.d||0)}). ده ارتباط وليس إثبات سبب.`)}</div>`;
+    return html}
+  if(!dim){ // single-number answer with outcome breakdown
+    const cnt={};rows.forEach(r=>cnt[r.res]=(cnt[r.res]||0)+1);
+    html+=`<b>${L(ar,M.en,M.ar)}</b>${fn?` <span class="muted">(${hesc(fn)})</span>`:''}: <span class="big">${M.kind==='rate'?fmtP(M.f(rows)):fmtN(M.f(rows),M.d||0)}</span>`;
+    html+=`<table class="t"><tr><th>${L(ar,'Result','النتيجة')}</th><th>${L(ar,'Students','الطلبة')}</th><th>%</th></tr>`+
+      ['Distinction','Pass','Fail','Withdrawn'].map(k=>`<tr><td>${k}</td><td>${fmtN(cnt[k]||0)}</td><td>${barCell((cnt[k]||0)/rows.length*100,100,k==='Fail'?'var(--rose)':k==='Withdrawn'?'var(--amber)':'var(--green)')}</td></tr>`).join('')+`</table>`;
+    html+=`<div class="muted">${L(ar,`Out of ${fmtN(rows.length)} registrations (${new Set(rows.map(r=>r.id)).size.toLocaleString('en-US')} unique student IDs).`,`من ${fmtN(rows.length)} تسجيل (${new Set(rows.map(r=>r.id)).size.toLocaleString('en-US')} رقم طالب مختلف).`)}</div>`;
+    return html}
+  // grouped table
+  const D=DIMS[dim];let groups=[...groupRows(rows,dim).entries()].map(([k,g])=>({k,g,n:g.length,v:M.f(g),pass:MET.pass.f(g),fail:MET.fail.f(g),wd:MET.withdrawn.f(g),dist:MET.distinction.f(g)}));
+  const hi=SUP_HI.test(nq),lo=SUP_LO.test(nq);
+  const cmp=(a,b)=>(b.v??-1)-(a.v??-1);
+  if(D.ord)groups.sort((a,b)=>D.ord(a.k)-D.ord(b.k));else groups.sort(lo&&!hi?(a,b)=>-cmp(a,b):cmp);
+  const mxv=Math.max(...groups.map(x=>x.v||0),1);
+  html+=`<b>${L(ar,M.en+' by '+D.en.toLowerCase(),M.ar+' حسب '+D.ar)}</b>${fn?` <span class="muted">(${hesc(fn)})</span>`:''}`;
+  let head,body;
+  const shown=groups.slice(0,16);
+  if(M.kind==='rate'||M.kind==='count'){
+    const col={pass:'var(--green)',fail:'var(--rose)',withdrawn:'var(--amber)',distinction:'var(--blue)',count:'var(--cyan)'}[met];
+    head=`<tr><th>${L(ar,D.en,D.ar)}</th><th>${L(ar,'Students','الطلبة')}</th>`+(M.kind==='count'?`<th>%</th>`:`<th>${L(ar,M.en,M.ar)}</th><th>${L(ar,'Pass','نجاح')}</th><th>${L(ar,'Fail','رسوب')}</th><th>${L(ar,'Withdrawn','انسحاب')}</th>`)+`</tr>`;
+    body=shown.map(x=>M.kind==='count'?`<tr><td>${hesc(x.k)}</td><td>${fmtN(x.n)}</td><td>${barCell(x.n/rows.length*100,100,col)}</td></tr>`
+      :`<tr><td>${hesc(x.k)}</td><td>${fmtN(x.n)}</td><td>${barCell(x.v,Math.max(mxv,1),col)}</td><td>${fmtP(x.pass)}</td><td>${fmtP(x.fail)}</td><td>${fmtP(x.wd)}</td></tr>`).join('')}
+  else{head=`<tr><th>${L(ar,D.en,D.ar)}</th><th>${L(ar,'Students','الطلبة')}</th><th>${L(ar,M.en,M.ar)}</th><th>${L(ar,'Pass rate','نسبة النجاح')}</th></tr>`;
+    body=shown.map(x=>`<tr><td>${hesc(x.k)}</td><td>${fmtN(x.n)}</td><td><div class="bc"><i style="width:${Math.max(2,(x.v||0)/mxv*100)}%"></i><b>${fmtN(x.v,M.d||0)}</b></div></td><td>${fmtP(x.pass)}</td></tr>`).join('')}
+  html+=`<table class="t">${head}${body}</table>`;
+  if(groups.length>shown.length)html+=`<div class="muted">${L(ar,`Showing ${shown.length} of ${groups.length} groups.`,`معروض ${shown.length} من ${groups.length} مجموعة.`)}</div>`;
+  // headline sentence
+  const ok=groups.filter(x=>x.n>=30&&x.v!=null);
+  if(ok.length>1&&M.kind!=='count'){const mx=ok.reduce((a,b)=>b.v>a.v?b:a),mn=ok.reduce((a,b)=>b.v<a.v?b:a),fv=x=>M.kind==='rate'?fmtP(x.v):fmtN(x.v,M.d||0);
+    html+=`<div class="insight">${L(ar,`Highest: <b>${hesc(mx.k)}</b> (${fv(mx)}, n=${fmtN(mx.n)}). Lowest: <b>${hesc(mn.k)}</b> (${fv(mn)}, n=${fmtN(mn.n)}). Overall: ${M.kind==='rate'?fmtP(overall.val):fmtN(overall.val,M.d||0)}. Groups under 30 students are ignored in this comparison.`,
+      `الأعلى: <b>${hesc(mx.k)}</b> (${fv(mx)}، العدد ${fmtN(mx.n)}). الأقل: <b>${hesc(mn.k)}</b> (${fv(mn)}، العدد ${fmtN(mn.n)}). الإجمالي: ${M.kind==='rate'?fmtP(overall.val):fmtN(overall.val,M.d||0)}. المجموعات أقل من 30 طالب مش محسوبة في المقارنة.`)}</div>`}
+  return html}
+function L(ar,en,a){return ar?a:en}
+
+/* ---------------- one student ---------------- */
+const CTX={id:null,k:null};
+const pctRank=(arr,v)=>{const a=arr.filter(x=>x!=null);return v==null||!a.length?null:a.filter(x=>x<=v).length/a.length*100};
+function spark(arr,avg){const w=300,h=54,mx=Math.max(1,...arr,...avg),n=arr.length,x=i=>i/(n-1)*(w-4)+2,y=v=>h-3-(v/mx)*(h-8);
+  const bars=arr.map((v,i)=>`<rect x="${x(i)-2.4}" y="${y(v)}" width="4.8" height="${Math.max(0,h-3-y(v))}" fill="#22d3ee" opacity=".85"/>`).join('');
+  const line=avg.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" class="spark" preserveAspectRatio="none">${bars}<path d="${line}" fill="none" stroke="#fbbf24" stroke-width="1.6"/></svg>`}
+function riskFor(row,m){if(!window.PM)return null;const f={code_module:m};PM.cat.forEach(c=>{if(c!=='code_module')f[c]=row[{gender:'gender',age_band:'age',region:'region',highest_education:'edu',imd_band:'imd',disability:'dis'}[c]]});
+  PM.num.forEach(c=>{const v=row[{num_of_prev_attempts:'att',studied_credits:'cred',date_registration:'reg',clicks_4w:'c4',active_days_4w:'d4'}[c]];f[c]=(v==null||isNaN(v))?PM.defaults[c]:v});return pmPredict(f)}
+function studentAnswer(id,ar,nq){
+  const regs=(DATA.X.s[String(id)]||[]).map(v=>{const [m,p]=DATA.X.c[v>>2].split('_');return{m,p,k:DATA.X.c[v>>2],res:DATA.X.r[v&3]}});
+  if(!regs.length)return null;
+  const q=parseQuery(nq);const hit=r=>(!q.f.m||q.f.m.includes(r.m))&&(!q.f.p||q.f.p.includes(r.p));let reg=((q.f.m||q.f.p)&&regs.find(hit))||(id===CTX.id&&regs.find(r=>r.k===CTX.k))||regs.find(hit)||regs[0];
+  CTX.id=id;CTX.k=reg.k;
+  const co=DATA.coh[reg.k],i=co.pos[id],a=co.prof[i],R=DATA.by[reg.k][i];
+  const focus=/assess|late|due|submit|تقييم|متاخر|تاخير|تسليم/.test(nq)?'as':/click|activity|active|engage|نقرات|نشاط|تفاعل/.test(nq)?'act':/risk|predict|probab|chance|خطر|توقع|احتمال|هينجح/.test(nq)?'risk':/score|grade|mark|درجه|درجات|سكور/.test(nq)?'score':/profile|background|gender|region|age|education|بيانات شخصيه|خلفيه/.test(nq)?'prof':'all';
+  const cohRows=DATA.by[reg.k];const out=[];
+  const fc={Pass:'var(--green)',Distinction:'var(--blue)',Fail:'var(--rose)',Withdrawn:'var(--amber)'}[R.res]||'var(--cyan)';
+  out.push(`<div class="shead"><span class="muted">${L(ar,'STUDENT REPORT','تقرير طالب')}</span><div class="sid">#${id}</div><div class="muted">${L(ar,'Module','المادة')} ${R.m} · ${L(ar,'Presentation','الدفعة')} ${R.p} · ${L(ar,'cohort of','الدفعة فيها')} ${fmtN(co.n)} ${L(ar,'students','طالب')}</div></div>`);
+  if(regs.length>1)out.push(`<div class="muted" style="margin:6px 0">${L(ar,`This ID has ${regs.length} registrations: `,`الرقم ده له ${regs.length} تسجيلات: `)}${regs.map(r=>`${r.m} ${r.p} (${r.res})`).join(' · ')}. ${L(ar,'Ask e.g. “student '+id+' module '+regs[regs.length-1].m+' '+regs[regs.length-1].p+'” to see another.','اسأل مثلاً «الطالب '+id+' مادة '+regs[regs.length-1].m+' '+regs[regs.length-1].p+'» لتشوف تسجيل تاني.')}</div>`);
+  const kp=(t,v,c)=>`<div class="kp"><small>${t}</small><b${c?` style="color:${c}"`:''}>${v}</b></div>`;
+  out.push(`<div class="kps">${kp(L(ar,'Final result','النتيجة'),R.res,fc)}${kp(L(ar,'Avg score','متوسط الدرجة'),fmtN(R.score,1))}${kp(L(ar,'Assessments','التقييمات'),fmtN(R.sub))}${kp(L(ar,'Total clicks','النقرات'),fmtN(R.clicks))}${kp(L(ar,'Active days','أيام النشاط'),fmtN(R.days))}${kp(L(ar,'Clicks, first 4 wks','نقرات أول 4 أسابيع'),fmtN(R.c4))}</div>`);
+  const prof=()=>`<div class="sec">${L(ar,'Profile','البيانات')}</div><div class="muted">${[R.gender==='F'?L(ar,'Female','أنثى'):L(ar,'Male','ذكر'),R.age,R.region,R.edu,'IMD '+(R.imd||'?'),R.dis==='Y'?L(ar,'With disability','ذو إعاقة'):L(ar,'No disability','بدون إعاقة'),L(ar,'Previous attempts','محاولات سابقة')+' '+fmtN(R.att),fmtN(R.cred)+' '+L(ar,'credits','ساعة'),L(ar,'Registered day','يوم التسجيل')+' '+fmtN(R.reg)].map(hesc).join(' · ')}</div>`;
+  const risk=()=>{let h=`<div class="sec">${L(ar,'Risk prediction','توقع الخطر')}</div>`;const r=riskFor(R,R.m);
+    if(r){const p=r.p,[vt,vc]=p>=.65?[L(ar,'On track','على المسار'),'var(--green)']:p>=.40?[L(ar,'Needs attention','يحتاج متابعة'),'var(--amber)']:[L(ar,'At risk','في خطر'),'var(--rose)'];
+      h+=`<div><b style="color:${vc}">${vt}</b> — ${L(ar,'chance to pass','احتمال النجاح')} <b>${Math.round(p*100)}%</b> <span class="muted">(Logistic ${Math.round(r.pl*100)}% · Gradient Boosting ${Math.round(r.pg*100)}%)</span></div>`;
+      const top=Object.entries(r.contrib).sort((x,y)=>Math.abs(y[1])-Math.abs(x[1])).slice(0,4);
+      h+=`<div class="muted">${L(ar,'Main factors: ','أهم العوامل: ')}${top.map(e=>`${hesc(PM.labels[e[0]]||e[0])} <span style="color:${e[1]>0?'var(--green)':'var(--rose)'}">${e[1]>0?'+':''}${e[1].toFixed(2)}</span>`).join(' · ')}</div>`}
+    else h+=`<div class="muted">${L(ar,'Needs predict_model.js next to index.html.','محتاج ملف predict_model.js جنب index.html.')}</div>`;
+    const bp=PRED.filter(x=>x[0]===id);if(bp.length===1&&regs.length===1){const pr=bp[0][2];h+=`<div class="muted">${L(ar,`Day-168 model: at-risk probability ${Math.round(pr*100)}% (${pr>=.3652?'flagged':'not flagged'} at 0.365). Actual: ${bp[0][1]?'at risk':'not at risk'}.`,`موديل اليوم 168: احتمال الخطر ${Math.round(pr*100)}% (${pr>=.3652?'معلّم':'غير معلّم'} عند 0.365). الفعلي: ${bp[0][1]?'في خطر':'مش في خطر'}.`)}</div>`}
+    return h};
+  const act=()=>`<div class="sec">${L(ar,'VLE activity by week (bars = student, line = cohort average)','النشاط الأسبوعي (الأعمدة = الطالب، الخط = متوسط الدفعة)')}</div>${spark(co.wk[i],co.cw)}`;
+  const asr=()=>{const A=co.as[id]||[];let h=`<div class="sec">${L(ar,'Assessments','التقييمات')}</div>`;if(!A.length)return h+`<div class="muted">${L(ar,'No assessment submitted.','ما سلّمش أي تقييم.')}</div>`;
+    const late=A.filter(x=>x[1]!=null&&x[2]!=null&&x[2]>x[1]).length;
+    h+=`<table class="t"><tr><th>${L(ar,'Type','النوع')}</th><th>${L(ar,'Due','الموعد')}</th><th>${L(ar,'Submitted','التسليم')}</th><th>${L(ar,'Score','الدرجة')}</th><th>${L(ar,'Cohort avg','متوسط الدفعة')}</th></tr>`+
+      A.map(x=>{const l=x[1]!=null&&x[2]!=null&&x[2]>x[1];return `<tr><td>${x[0]}</td><td>${fmtN(x[1])}</td><td${l?' style="color:var(--amber)"':''}>${fmtN(x[2])}${l?' ⚠':''}</td><td>${fmtN(x[3])}</td><td>${fmtN(co.cavg[x[0]])}</td></tr>`}).join('')+`</table>`;
+    return h+`<div class="muted">${L(ar,`${late} of ${A.length} submitted late.`,`${late} من ${A.length} اتسلّموا متأخر.`)}</div>`};
+  const vs=()=>{const MET2=[['Clicks (course)','النقرات','clicks',0],['Clicks (first 4 weeks)','نقرات أول 4 أسابيع','c4',0],['Active days','أيام النشاط','days',0],['Assessments submitted','تقييمات مسلّمة','sub',0],['Avg score','متوسط الدرجة','score',1]];
+    return `<div class="sec">${L(ar,'Compared with the cohort','مقارنة بالدفعة')}</div><table class="t"><tr><th>${L(ar,'Metric','المقياس')}</th><th>${L(ar,'Student','الطالب')}</th><th>${L(ar,'Cohort avg','متوسط الدفعة')}</th><th>${L(ar,'Percentile','النسبة المئوية')}</th></tr>`+
+      MET2.map(([e,a2,c,d])=>{const arr=cohRows.map(r=>r[c]),pr=pctRank(arr,R[c]);return `<tr><td>${L(ar,e,a2)}</td><td>${fmtN(R[c],d)}</td><td>${fmtN(num(cohRows,r=>r[c]),d)}</td><td>${pr==null?'-':pr.toFixed(0)+'%'}</td></tr>`}).join('')+`</table>`};
+  if(focus==='all')out.push(prof(),risk(),act(),asr(),vs());
+  else if(focus==='as')out.push(asr());else if(focus==='act')out.push(act(),vs());else if(focus==='risk')out.push(risk());
+  else if(focus==='score')out.push(asr(),vs());else out.push(prof());
+  return out.join('')}
+function topAtRisk(ar,n=10){const bp=[...PRED].sort((a,b)=>b[2]-a[2]).slice(0,n);
+  return `<b>${L(ar,'Top '+n+' students by day-168 at-risk probability','أعلى '+n+' طلبة في احتمال الخطر (اليوم 168)')}</b><table class="t"><tr><th>${L(ar,'Student ID','رقم الطالب')}</th><th>${L(ar,'At-risk probability','احتمال الخطر')}</th><th>${L(ar,'Actual','الفعلي')}</th></tr>`+
+    bp.map(x=>`<tr><td><a href="#" class="sidlink" data-id="${x[0]}">${x[0]}</a></td><td>${barCell(x[2]*100,100,'var(--rose)')}</td><td>${x[1]?L(ar,'At risk','في خطر'):L(ar,'Not at risk','مش في خطر')}</td></tr>`).join('')+`</table><div class="muted">${L(ar,'From the held-out day-168 test set. Click an ID to open that student.','من مجموعة اختبار اليوم 168. اضغط على الرقم لتفتح الطالب.')}</div>`}
+
+/* ---------------- main router ---------------- */
+const PRON=/\b(he|she|him|her|his|hers|this student|that student|the same student|same one)\b|هو\b|هي\b|ده\b|دي\b|الطالب ده|نفسه|بتاعه|بتاعها/;
+async function answerAsync(text){
+  const ar=isAr(text),nq=norm(text),q=text.trim();
+  if(/^\s*(hi|hello|hey|salam|سلام|السلام عليكم|مرحبا|اهلا|أهلا|هاي)[\s!.؟?]*$/i.test(q))return{html:md(ar?HI_AR:HI_EN),s:[]};
+  if(/^\s*(thanks|thank you|thx|شكرا|شكرًا|متشكر|تسلم)[\s!.؟?]*$/i.test(q))return{html:ar?"العفو! لو عندك سؤال تاني أنا موجود.":"You're welcome! Ask me anything else.",s:[]};
+  const ids=(nq.match(/\b\d{4,9}\b/g)||[]).map(Number);
+  const pq=parseQuery(nq);
+  const wantsData=ids.length||pq.dims.length||(pq.mets.length&&(RATEW.test(nq)||AGG.test(nq)||SUP_HI.test(nq)||SUP_LO.test(nq)||EACH.test(nq)||pq.f.m||pq.f.p||pq.mets.includes('count')))||/at.?risk|في خطر|معرض/.test(nq)&&/which|who|list|top|مين|اي طلاب|اهم|اعلي/.test(nq);
+  const isMean=MEANQ.test(nq.trim())&&!pq.dims.length&&!ids.length;
+  const refersPrev=CTX.id&&PRON.test(nq)&&!ids.length&&/score|grade|click|assess|late|risk|predict|pass|درج|نقرات|تقييم|خطر|ينجح|نجح/.test(nq);
+  if(ids.length||refersPrev){const id=ids[0]||CTX.id;
+    try{await loadData();const h=studentAnswer(id,ar,nq);
+      if(h)return{html:h,s:['students/ data']};
+      return{html:ar?`ملقتش طالب برقم ${id} في البيانات.`:`I couldn't find student ${id} in the data.`,s:[]}}
+    catch(e){const r=PRED.filter(x=>x[0]===id);
+      if(r.length)return{html:md(`**Student #${id}** (day-168 test set)\n• At-risk probability: **${Math.round(r[0][2]*100)}%**\n• Actual outcome: **${r[0][1]?'at risk':'not at risk'}**\n`+(ar?'ملفات students/ مش مرفوعة، فده كل اللي متاح.':'The students/ files are not uploaded, so this is all that is available.')),s:['Day-168 test predictions']};
+      return{html:ar?'ملفات البيانات students/ مش مرفوعة على الموقع.':'The students/ data files are not uploaded to the site.',s:[]}}}
+  if(/at.?risk|في خطر|معرض/.test(nq)&&/which|who|list|top|مين|اي طلاب|اهم|اعلي/.test(nq)&&PRED.length)return{html:topAtRisk(ar),s:['Day-168 test predictions']};
+  if(wantsData&&!isMean){
+    try{await loadData();const h=statsAnswer(text,nq,ar,pq);return{html:h,s:['students/ data ('+DATA.rows.length.toLocaleString('en-US')+' registrations)']}}
+    catch(e){return{html:ar?'ملفات البيانات students/ مش مرفوعة على الموقع، فمقدرش أحسب الأرقام. ارفعها (من خلية التصدير) وجرّب تاني.':'The students/ data files are not uploaded to the site, so I cannot compute numbers. Upload them (from the export cell) and try again.',s:[]}}}
+  const r=retrieve(q);if(!r.length||r[0].s<0.3)return{html:md(ar?NF_AR:NF_EN),s:[]};
+  const best=r[0].s,pick=r.filter(x=>x.s>=0.85*best).slice(0,2);
+  return{html:md(pick.map(x=>`**${x.k.t}**\n${ar&&x.k.ar?x.k.ar:x.k.en}`).join("\n\n")),s:pick.map(x=>x.k.t)}}
+
+/* ---------------- interface ---------------- */
+const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const md=t=>esc(String(t)).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
+const SUG=["How do I use the dashboard?","Explain student 11391","What is the pass rate for each module?","Which education level has the highest pass rate?","Average clicks: passed vs failed","Withdrawal rate by region","What do precision and recall mean?","Can I enter my name or my grade?",
+ "اشرحلي بيانات الطالب رقم 11391","نسبة النجاح لكل مادة","أي مستوى تعليمي نسبة نجاحه أعلى؟","متوسط النقرات للناجحين مقابل الراسبين","نسبة الانسحاب حسب المنطقة","يعني إيه recall و precision؟","إزاي أستخدم الداش بورد؟","Which students are at risk?"];
+let busy=false;
+function welcome(){$("#list").innerHTML='<div class="welcome"><div class="logo big">💬</div><h1>Ask the Smart-Learning AI Assistant</h1><p>Ask about any student, the data, the models or the dashboard. اسألني بالعربي أو بالإنجليزي.</p><div class="chips" id="chips"></div></div>';
+ [0,1,2,3,8,9].forEach(i=>{const b=document.createElement("button");b.className="chip";b.textContent=SUG[i];b.dir="auto";b.onclick=()=>ask(SUG[i]);$("#chips").appendChild(b)})}
+SUG.forEach(s=>{const b=document.createElement("button");b.className="sug";b.textContent=s;b.dir="auto";b.onclick=()=>{ask(s);$("#side").classList.remove("open")};$("#sugs").appendChild(b)});
+function add(role,html,src,id){if($(".welcome"))$("#list").innerHTML="";const r=document.createElement("div");r.className="row "+role;if(id)r.id=id;
+ let s="";if(src&&src.length)s='<div class="src">Sources:'+src.map(x=>'<span class="c">'+esc(x)+'</span>').join("")+'</div>';
+ r.innerHTML='<div class="bub" dir="auto">'+html+s+'</div>';$("#list").appendChild(r);$("#msgs").scrollTop=$("#msgs").scrollHeight;return r}
+async function ask(text){text=(text||$("#q").value).trim();if(!text||busy)return;busy=true;$("#q").value="";fit();add("user",esc(text));
+ const t=add("bot",'<span class="typing"><i></i><i></i><i></i></span>',null,"typing");
+ try{const d=await answerAsync(text);t.remove();add("bot",d.html,d.s)}catch(e){t.remove();add("bot",esc("Something went wrong: "+e.message))}
+ busy=false;$("#q").focus()}
+function fit(){const q=$("#q");q.style.height="auto";q.style.height=Math.min(q.scrollHeight,160)+"px"}
+$("#q").addEventListener("input",fit);$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ask()}});
+$("#send").onclick=()=>ask();$("#new").onclick=()=>{CTX.id=null;welcome()};$("#burger").onclick=()=>$("#side").classList.toggle("open");
+document.addEventListener("click",e=>{const a=e.target.closest(".sidlink");if(a){e.preventDefault();ask("Explain student "+a.dataset.id)}});
+try{document.body.dataset.theme=localStorage.getItem("oulad-theme")||"dark"}catch(e){}
+document.getElementById("theme-chat").onclick=()=>{const m=document.body.dataset.theme==="light"?"dark":"light";document.body.dataset.theme=m;try{localStorage.setItem("oulad-theme",m)}catch(e){}};
+welcome();
+loadData().catch(()=>{});   // start loading the full dataset in the background
+const _q=new URLSearchParams(location.search).get("q");if(_q)ask(_q);
+
+</script></body></html>
